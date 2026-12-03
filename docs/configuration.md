@@ -130,7 +130,7 @@ When a key has no description, or you want different wording, write your own:
 - A description here wins over anything found in the config files.
 
 > [!TIP]
-> Filling this file by hand is tedious. The [agent prompt](agent-prompt.md) makes a coding agent write it for every undocumented key.
+> Filling this file by hand is tedious. The [agent prompt](agent-prompt.md) makes a coding agent write it for every undocumented key and every unclear description.
 
 ## Appearance
 

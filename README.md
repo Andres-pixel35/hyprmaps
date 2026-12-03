@@ -143,7 +143,7 @@ cp descriptions.example.toml ~/.config/hyprmaps/descriptions.toml
 Many keymaps and shell aliases have no description in their config. [docs/agent-prompt.md](docs/agent-prompt.md) contains a ready-to-paste prompt for Claude Code, Codex, OpenCode or any coding agent. It tells the agent to:
 - install the tool and list your apps;
 - search the web for where non-default apps keep their keymaps and add them to the config;
-- write a short description for every undocumented key and shell alias into `descriptions.toml`.
+- write a short description for every undocumented key and shell alias, and a clearer one for each unclear description, into `descriptions.toml`.
 
 Your original config files stay untouched.
 

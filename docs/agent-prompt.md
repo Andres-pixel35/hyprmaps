@@ -1,6 +1,6 @@
 # Document your keymaps with an AI agent
 
-hyprmaps finds every key on its own, but many have no description: a bare `bind = SUPER, Q, exec, ~/scripts/shot.sh` says little, and a shell alias shows only what it expands to. A coding agent can read those configs and scripts, look up the official docs, and write a short description for each key.
+hyprmaps finds every key on its own, but many have no description: a bare `bind = SUPER, Q, exec, ~/scripts/shot.sh` says little, and a shell alias shows only what it expands to. Others have a description that says little, like a leftover `# misc` comment. A coding agent can read those configs and scripts, look up the official docs, and write a short, clear description for each key.
 
 The prompt below works with **Claude Code**, **Codex**, **OpenCode** or any agent that can run shell commands and search the web.
 
@@ -32,7 +32,8 @@ RULES (they override everything below)
    missing, stop and tell me.
 4. Never invent. Every description must be backed by the config line, the script or
    command it runs, a local man page, or official documentation you found on the web.
-   If you cannot confirm what a key does, leave it out and list it in the final report.
+   If you cannot confirm what a key does, leave it out (an unclear one keeps its old text)
+   and list it in the final report.
 5. Use only read-only commands to inspect my system (cat, ls, grep, man, hyprctl binds,
    pacman -Qq / dpkg -l / flatpak list, hyprmaps --list/--dump).
 
@@ -74,12 +75,24 @@ STEP 3 - Export, one app at a time
     hyprmaps --only <id> --dump --json
   Each entry has: app, section (mode), key, description, action, source (file:line,
   or "<app> defaults"), default (true = a built-in default of the app).
-- The work list is every entry whose "description" is empty. For the *-aliases apps an
-  undocumented alias has its expansion as description: there, the entries whose
-  "description" equals "action" are the work list (the key is the alias name).
+- The work list has two kinds of entries:
+  a. Undocumented: "description" is empty. For the *-aliases apps an undocumented alias
+     has its expansion as description: there, the entries whose "description" equals
+     "action" are undocumented (the key is the alias name).
+  b. Unclear: "description" is not empty but does not tell a reader what the key does:
+       - it only repeats the key, the action or the command name ("exec", "kitty",
+         "toggle", "spawn foo.sh");
+       - it is vague or a placeholder ("misc", "stuff", "TODO", "test", "temp");
+       - it is not a description at all: a section header, commented-out code, a URL;
+       - it is cut off, or it contradicts what the action really does.
+     Do not count a description as unclear only because it is long, lacks a verb, or
+     differs from the style in STEP 4: if it tells what the key does, keep it.
+     Skip entries whose key is already in descriptions.toml: I wrote those (RULE 2).
+     List any of them you find unclear in the report instead.
 
 STEP 4 - Write the descriptions
-For each undocumented entry:
+For each entry of the work list (an unclear one is rewritten the same way; its old
+description is only a hint, never the source):
 - default = false (my own binds): open the source file at that line and, when the action
   runs a script or command, read that script too. Describe what it does in MY setup.
   Example: "exec ~/scripts/screenshots.sh ~/Pictures/Screenshots shot" ->
@@ -116,7 +129,8 @@ For each undocumented entry:
 
 STEP 5 - Report
 Finish with a short report:
-- a table: app | keymaps | undocumented before | undocumented after;
+- a table: app | keymaps | undocumented before | undocumented after | unclear rewritten;
+- the unclear descriptions you replaced, as "old" -> "new", so I can check them;
 - apps you added or re-pointed in config.toml, and the source you used for each;
 - keys you could not document, and why;
 - anything that needs my decision, e.g. the same key bound twice in one app, or a bind
